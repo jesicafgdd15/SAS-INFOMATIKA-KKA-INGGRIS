@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eco Quest – Trash Sorting Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#E7F4EA;--card:#FFFFFF;--ink:#0F2E22;--muted:#4C6B5C;--line:#BFDCC8;--pri:#166A3B;--pri-ink:#FFFFFF;--ok:#1E8A4C;--bad:#D0293F;--sun:#FFC72C;--sun-ink:#2B1B00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0C1F17;--card:#16352A;--ink:#E8F6EC;--muted:#9FC2AE;--line:#2A5342;--pri:#5BD08A;--pri-ink:#0C1F17;--ok:#4CC783;--bad:#FF6B7F}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0C1F17;--card:#16352A;--ink:#E8F6EC;--muted:#9FC2AE;--line:#2A5342;--pri:#5BD08A;--pri-ink:#0C1F17;--ok:#4CC783;--bad:#FF6B7F}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:760px;margin:0 auto;padding:18px 16px 36px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1{font-size:clamp(44px,12vw,80px);line-height:1;margin:0;font-weight:700}
+h2{font-size:32px;margin:0 0 12px}
+.center{text-align:center}.muted{color:var(--muted)}
+.leaf{width:96px;height:96px;margin:0 auto 22px;display:block}
+.rise{animation:rise .6s cubic-bezier(.2,.9,.3,1) both}@keyframes rise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.menu{display:flex;flex-direction:column;gap:12px;max-width:320px;margin:26px auto 0}
+.btn{padding:15px 22px;border-radius:12px;font-weight:700;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.25);background:var(--pri);color:var(--pri-ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 22px;text-align:left;max-width:600px;margin:16px auto 0}
+.card ol,.card ul{margin:6px 0 10px;padding-left:22px}.card li{margin:5px 0}
+.guide{display:grid;gap:8px;margin-top:8px}
+.guide div{display:flex;gap:10px;align-items:center}.guide i{width:16px;height:16px;border-radius:50%;flex:none}
+.hud{display:flex;gap:10px;align-items:center;margin-bottom:10px}.hud .sp{flex:1}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px 16px;font-weight:600}
+.pill b{font-size:24px}
+.timer{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;background:var(--pri);transform-origin:left}.timer.low i{background:var(--bad)}
+.item{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center;margin-bottom:10px}
+.item .ic{font-size:clamp(84px,24vw,128px);line-height:1.1}.item .nm{font-size:28px;font-weight:700}
+.msg{min-height:58px;text-align:center;font-weight:600;font-size:19px;margin-bottom:10px;padding:8px 12px;border-radius:12px}
+.msg.ok{background:var(--ok);color:#fff}.msg.bad{background:var(--bad);color:#fff}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;font-weight:700;font-size:clamp(16px,3.6vw,20px);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.bin svg{width:44px;height:44px;fill:currentColor}.bin small{font-weight:500;font-size:14px;opacity:.9}
+.bin:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.bin:disabled{cursor:default}.bin.right{outline:5px solid var(--ok);outline-offset:3px}.bin.wrong{outline:5px solid var(--bad);outline-offset:3px;opacity:.75}
+.b0{background:#2E9D52;color:#fff}.b1{background:#E0A100;color:#2B1B00}.b2{background:#D0293F;color:#fff}
+.score{font-size:clamp(80px,22vw,140px);font-weight:700;line-height:1;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:26px}.stat small{color:var(--muted);font-size:15px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var BINS=[{n:"Organic",d:"food scraps, leaves"},{n:"Inorganic",d:"plastic, paper, metal, glass"},{n:"Hazardous",d:"batteries, lamps, paint"}];
+// [emoji, nama, indeks tong, alasan]
+var ITEMS=[
+["🍌","Banana peel",0,"Food scraps rot and turn into compost."],["🍎","Apple core",0,"Fruit waste is organic and decomposes."],
+["🥚","Eggshell",0,"Eggshells are natural and break down in soil."],["🍞","Stale bread",0,"Food waste is organic."],["🍂","Dry leaves",0,"Leaves decompose naturally."],
+["🧴","Plastic bottle",1,"Plastic does not rot, but it can be recycled."],["🥫","Tin can",1,"Metal cans can be recycled."],["📰","Old newspaper",1,"Paper can be recycled."],
+["🍾","Glass bottle",1,"Glass can be recycled again and again."],["📦","Cardboard box",1,"Cardboard can be recycled."],["🛍️","Plastic bag",1,"Plastic bags are inorganic waste."],
+["🔋","Used battery",2,"Batteries contain harmful chemicals."],["💡","Fluorescent lamp",2,"Fluorescent lamps can contain mercury."],
+["🎨","Leftover paint",2,"Paint pollutes soil and water."],["💊","Expired medicine",2,"Medicine chemicals harm water and soil."]
+];
+var TIME=30,$=function(i){return document.getElementById(i)},app=$("app"),G=null,tick=null;
+function rnd(n){return Math.random()*n|0}
+function hi(){try{return +localStorage.getItem("ecoquest-hi")||0}catch(e){return 0}}
+function setHi(v){try{localStorage.setItem("ecoquest-hi",v)}catch(e){}}
+function stop(){clearInterval(tick);tick=null}
+var LEAF='<svg class="leaf rise" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#2E9D52"/><path d="M26 66C26 40 42 26 70 26c0 28-14 44-38 44z" fill="#FFFFFF"/><path d="M26 70L52 44" stroke="#2E9D52" stroke-width="4" stroke-linecap="round"/></svg>';
+var BIN='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 8h14l1 4h8v4H8v-4h8zM11 20h26l-2 22H13z"/></svg>';
+
+/* START -> Open Eco Quest -> Display main menu */
+function menu(){stop();G=null;
+  app.innerHTML='<div class="center">'+LEAF+'<h1>ECO QUEST</h1><p class="muted">Sort the trash into the right bin before time runs out!</p>'+
+  '<div class="menu"><button class="btn" id="bp">Play game</button><button class="btn alt" id="bh">How to play</button><button class="btn alt" id="be">Exit</button></div>'+
+  '<p class="muted" style="margin-top:22px">High score: <b>'+hi()+"</b></p></div>";
+  $("bp").onclick=play;$("bh").onclick=how;$("be").onclick=end}
+/* How to play -> Display game instructions -> kembali ke main menu */
+function how(){stop();
+  var g=BINS.map(function(b,i){return'<div><i class="b'+i+'"></i><span><b>'+b.n+"</b>: "+b.d+"</span></div>"}).join("");
+  app.innerHTML='<div class="center"><h2>How to play</h2></div><div class="card"><ol><li>A random trash item appears on the screen.</li><li>Choose the correct trash bin (tap it, or press 1, 2, 3).</li>'+
+  '<li>Right bin: <b>+10 points</b>. Wrong bin: <b>−5 points</b>.</li><li>You have <b>'+TIME+' seconds</b>. Sort as many items as you can!</li></ol><b>Which bin?</b><div class="guide">'+g+'</div></div>'+
+  '<div class="menu"><button class="btn" id="bp">Play game</button><button class="btn alt" id="bb">Back to main menu</button></div>';
+  document.querySelectorAll(".guide i").forEach(function(e,i){e.style.background=["#2E9D52","#E0A100","#D0293F"][i]});
+  $("bp").onclick=play;$("bb").onclick=menu}
+/* END */
+function end(){stop();
+  app.innerHTML='<div class="center">'+LEAF+'<h1>See you!</h1><p class="muted">Thanks for playing Eco Quest. Keep sorting your trash in real life too.</p><div class="menu"><button class="btn alt" id="bb">Back to main menu</button></div></div>';
+  $("bb").onclick=menu}
+
+/* Initialize game: Score = 0, Time = 30 -> Start timer */
+function play(){stop();G={score:0,ok:0,total:0,last:-1,item:null,lock:true,over:false,t0:Date.now()};
+  app.innerHTML='<div class="hud"><span class="pill">Score <b id="sc">0</b></span><span class="sp"></span><span class="pill">Time <b id="tl">'+TIME+'</b></span><button class="pill" id="qt" aria-label="Quit to main menu">Menu</button></div>'+
+  '<div class="timer" id="tm"><i id="tb"></i></div><div class="item" id="it"></div><div class="msg" id="ms" role="status" aria-live="polite"></div>'+
+  '<div class="bins">'+BINS.map(function(b,i){return'<button class="bin b'+i+'" data-b="'+i+'">'+BIN+b.n+"<small>"+(i+1)+"</small></button>"}).join("")+"</div>";
+  document.querySelectorAll(".bin").forEach(function(b){b.onclick=function(){pick(+b.dataset.b)}});
+  $("qt").onclick=menu;
+  tick=setInterval(function(){var left=Math.max(0,TIME-(Date.now()-G.t0)/1000);
+    $("tl").textContent=Math.ceil(left);$("tb").style.transform="scaleX("+left/TIME+")";$("tm").className="timer"+(left<=8?" low":"");
+    if(left<=0)over()},100);
+  next()}
+/* Display random trash item */
+function next(){if(G.over)return;var i;do{i=rnd(ITEMS.length)}while(i===G.last);G.last=i;G.item=ITEMS[i];G.lock=false;
+  $("it").innerHTML='<div class="ic" aria-hidden="true">'+G.item[0]+'</div><div class="nm">'+G.item[1]+"</div>";
+  $("ms").className="msg";$("ms").textContent="Which bin does it go in?";
+  document.querySelectorAll(".bin").forEach(function(b){b.disabled=false;b.classList.remove("right","wrong")})}
+/* Player selects trash bin -> Correct? -> +10 / −5 -> Update score, show message */
+function pick(b){if(!G||G.lock||G.over)return;G.lock=true;G.total++;
+  var it=G.item,ok=b===it[2];
+  if(ok){G.score+=10;G.ok++}else G.score-=5;
+  $("sc").textContent=G.score;
+  $("ms").className="msg "+(ok?"ok":"bad");
+  $("ms").textContent=ok?"Correct! +10 points. "+it[3]:"Oops! −5 points. "+it[1]+" goes in the "+BINS[it[2]].n+" bin.";
+  document.querySelectorAll(".bin").forEach(function(e,x){e.disabled=true;if(x===it[2])e.classList.add("right");else if(x===b)e.classList.add("wrong")});
+  /* Time left? Yes -> item berikutnya; No -> game over */
+  setTimeout(function(){if(G&&!G.over)next()},1100)}
+/* Stop timer -> Display game over -> Display final score -> Play again? */
+function over(){if(!G||G.over)return;G.over=true;stop();
+  var s=G.score,prev=hi(),isNew=s>prev;if(isNew)setHi(s);
+  var r=s>=120?"Eco Hero":s>=70?"Green Guardian":s>=30?"Eco Learner":"Keep sorting!";
+  var acc=G.total?Math.round(G.ok/G.total*100):0;
+  app.innerHTML='<div class="center"><h1>GAME OVER</h1><p class="muted" style="margin:8px 0 0">Final score</p><div class="score rise">'+s+'</div><div class="muted"><b>'+r+"</b>"+(isNew?" · New high score!":"")+"</div>"+
+  '<div class="stats"><div class="stat"><b>'+G.ok+"/"+G.total+'</b><small>Sorted right</small></div><div class="stat"><b>'+acc+'%</b><small>Accuracy</small></div><div class="stat"><b>'+Math.max(prev,s)+"</b><small>High score</small></div></div>"+
+  '<h2>Play again?</h2><div class="row"><button class="btn" id="py">Yes, play again</button><button class="btn alt" id="pn">No, main menu</button></div></div>';
+  $("py").onclick=play;$("pn").onclick=menu;$("py").focus()}
+document.addEventListener("keydown",function(e){if(!G||G.over||!$("sc"))return;
+  var b={"1":0,"2":1,"3":2,"ArrowLeft":0,"ArrowDown":1,"ArrowRight":2}[e.key];if(b!==undefined){e.preventDefault();pick(b)}});
+menu();
+</script>
+</body>
+</html>
