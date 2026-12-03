@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jurusan SMK Wijaya Putra – Quiz Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F1EEFF;--card:#FFFFFF;--ink:#241454;--muted:#65599A;--line:#D8D0F4;--sun:#FFC72C;--sun-ink:#2B1B00;--ok:#1E8A4C;--bad:#D0293F;--ta:#E8384F;--tb:#1F6FDB;--tc:#E0A100;--sec:#4B3FD6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#170F3A;--card:#241A55;--ink:#F4F0FF;--muted:#B7ABE4;--line:#3D3180;--ok:#46C47A;--bad:#FF6B7F}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#170F3A;--card:#241A55;--ink:#F4F0FF;--muted:#B7ABE4;--line:#3D3180;--ok:#46C47A;--bad:#FF6B7F}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:820px;margin:0 auto;padding:20px 16px 40px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1{font-size:clamp(36px,9vw,64px);line-height:1;margin:0;font-weight:700}
+h2{font-size:30px;margin:0 0 12px}
+.center{text-align:center}.muted{color:var(--muted)}
+.sun{width:96px;height:96px;border-radius:50%;background:var(--sun);margin:0 auto 28px;display:grid;place-items:center;font-weight:700;font-size:30px;color:var(--sun-ink);box-shadow:0 0 0 12px color-mix(in srgb,var(--sun) 28%,transparent),0 0 0 26px color-mix(in srgb,var(--sun) 12%,transparent)}
+.rise{animation:rise .7s cubic-bezier(.2,.9,.3,1) both}@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.menu{display:flex;flex-direction:column;gap:12px;max-width:340px;margin:26px auto 0}
+.btn{padding:15px 22px;border-radius:12px;font-weight:700;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.28);background:var(--ink);color:var(--bg)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.btn.main{background:var(--sun);color:var(--sun-ink)}.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.pill{border-radius:99px;padding:4px 14px;font-weight:600;font-size:16px;background:var(--card);border:2px solid var(--line)}
+.pill.s{background:var(--sec);border-color:var(--sec);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.top .sp{flex:1}
+.timer{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;background:var(--sec);transform-origin:left}.timer.low i{background:var(--bad)}
+.prog{height:6px;border-radius:3px;background:var(--line);margin-bottom:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--sun)}
+.q{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--sec);border-radius:16px;padding:22px 20px;font-size:clamp(22px,4.6vw,30px);font-weight:600;line-height:1.25;margin-bottom:14px;min-height:110px;display:flex;align-items:center}
+.tiles{display:grid;gap:10px}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:14px;color:#fff;font-weight:600;font-size:clamp(18px,3.6vw,22px);line-height:1.2;box-shadow:0 5px 0 rgba(0,0,0,.28);transition:opacity .2s}
+.tile:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.tile i{font-style:normal;flex:none;width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:700}
+.tile span{flex:1}.tile em{font-style:normal;font-size:26px;font-weight:700}
+.ta{background:var(--ta)}.tb{background:var(--tb)}.tc{background:var(--tc);color:#2B1B00}.tc i{background:rgba(0,0,0,.14)}
+.tile:disabled{cursor:default}.tile.dim{opacity:.35;box-shadow:none}
+.tile.right{outline:5px solid var(--ok);outline-offset:3px}.tile.wrong{outline:5px solid var(--bad);outline-offset:3px;opacity:.7}
+.fb{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.banner{border-radius:14px;padding:14px 18px;text-align:center;font-weight:700;font-size:26px;color:#fff;animation:rise .35s ease-out both}
+.banner.ok{background:var(--ok)}.banner.bad{background:var(--bad)}
+.banner small{display:block;font-weight:500;font-size:17px;margin-top:2px}
+.btn.next{align-self:center;min-width:220px}
+.score{font-size:clamp(70px,18vw,120px);font-weight:700;line-height:1;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px}.stat b{display:block;font-size:28px}.stat small{color:var(--muted);font-size:15px}
+.br{text-align:left;display:grid;gap:8px;margin:6px 0 4px}
+.br div{display:grid;grid-template-columns:62px 1fr 48px;gap:10px;align-items:center;font-weight:600}
+.br span.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.br span.bar i{display:block;height:100%}
+.rules{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 22px;max-width:560px;margin:16px auto 0}
+.rules ol,.rules ul{margin:6px 0 10px;padding-left:22px}.rules li{margin:5px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// [pertanyaan, A, B, C, indeks jawaban benar] — dari diagram "Jurusan SMK Wijaya Putra"
+var Q=[
+["What does SMK stand for?","Vocational High School","Senior Art School","Community School",0],
+["What is the main purpose of a vocational school?","To focus only on sports","To prepare students for the workplace","To study only theory",1],
+["Which of the following are majors at SMK Wijaya Putra?","DKV, TKR, TKJ, and AK","Science, Social Studies, and Language","Culinary Arts, Music, and Dance",0],
+["What is the benefit of practical activities at vocational school?","To increase playing time","To improve students’ skills","To reduce knowledge",1],
+["What does DKV stand for?","Visual Communication Design","Creative Video Design","Digital Visual Communication",0],
+["Which application is commonly used for graphic design?","Adobe Photoshop","Microsoft Excel","Notepad",0],
+["What is the main purpose of a poster?","To repair vehicles","To communicate information visually","To calculate money",1],
+["What is typography?","A computer repair technique","The art of arranging letters and text","A sound recording technique",1],
+["What is one possible career for DKV graduates?","Graphic designer","Vehicle mechanic","Network technician",0],
+["What does TKR stand for?","Light Computer Engineering","Light Vehicle Engineering","Vehicle Technology",1],
+["What do students learn in TKR?","Car maintenance and repair","Poster design","Financial management",0],
+["What is the function of engine oil?","To decorate the vehicle","To lubricate engine components","To provide fuel",1],
+["What is the function of a car radiator?","To cool the engine","To turn on the lights","To control the sound",0],
+["What is one possible career for TKR graduates?","Designer","Automotive mechanic","Accountant",1],
+["What does TKJ stand for?","Computer and Network Engineering","Communication Technology","Vehicle Network Engineering",0],
+["What do students learn in TKJ?","Car engine maintenance","Computers and internet networks","Fashion design",1],
+["What is the function of a router?","To connect computer networks","To print documents","To edit photos",0],
+["Which device is used for typing?","Monitor","Keyboard","Speaker",1],
+["What is one possible career for TKJ graduates?","Network technician","Car mechanic","Photographer",0],
+["What does AK stand for?","Computer Administration","Accounting","Vehicle Analysis",1],
+["What do students learn in Accounting?","Managing and recording financial transactions","Repairing engines","Creating animations",0],
+["What is the purpose of financial statements?","To understand a company’s financial condition","To measure internet speed","To edit pictures",0],
+["What are debit and credit?","Types of vehicles","Terms used in accounting records","Computer devices",1],
+["Which application can be used to manage financial data?","Adobe Illustrator","Microsoft Excel","Adobe Premiere",1],
+["What is one possible career for Accounting graduates?","Mechanic","Graphic designer","Accounting staff",2]
+];
+var SEC=[{k:"SMK",n:"About SMK",c:"#4B3FD6",to:4},{k:"DKV",n:"Visual Communication Design",c:"#6A3DE8",to:9},{k:"TKR",n:"Light Vehicle Engineering",c:"#C9441F",to:14},{k:"TKJ",n:"Computer & Network Engineering",c:"#0B7D73",to:19},{k:"AK",n:"Accounting",c:"#1F6FDB",to:25}];
+var LIM=20000,BASE=100,L="ABC",$=function(i){return document.getElementById(i)},app=$("app"),S=null,tick=null;
+function secOf(i){for(var s=0;s<SEC.length;s++)if(i<SEC[s].to)return s}
+function hi(){try{return +localStorage.getItem("smkwp-hi")||0}catch(e){return 0}}
+function setHi(v){try{localStorage.setItem("smkwp-hi",v)}catch(e){}}
+function stop(){clearInterval(tick)}
+
+function home(){stop();S=null;
+  var ch=SEC.slice(1).map(function(s){return'<span class="pill"><b>'+s.k+"</b> "+s.n+"</span>"}).join("");
+  app.innerHTML='<div class="center"><div class="sun rise">SMK</div><h1>JURUSAN<br>SMK WIJAYA PUTRA</h1><p class="muted">25 questions. Collect points. Learn the majors!</p><div class="chips">'+ch+'</div>'+
+  '<div class="menu"><button class="btn main" id="bs">Start</button><button class="btn alt" id="bh">How to play</button></div><p class="muted" style="margin-top:22px">High score: <b>'+hi()+"</b></p></div>";
+  $("bs").onclick=start;$("bh").onclick=how}
+function how(){stop();
+  app.innerHTML='<div class="center"><h2>How to play</h2></div><div class="rules"><ol><li>Read the questions carefully.</li><li>Pick the right answer between A, B, and C.</li><li>Have fun learning about majors in SMK Wijaya Putra.</li></ol>'+
+  '<b>Points</b><ul><li>Right answer: <b>+100</b> points.</li><li>Speed bonus: up to <b>+50</b> for answering fast (you have 20 seconds).</li><li>Streak bonus: <b>+10</b> for each right answer in a row after the first (up to +40).</li><li>Wrong answer or time’s up: no points, and your streak resets.</li></ul>'+
+  '<span class="muted">Tip: press A, B, C or 1, 2, 3 on your keyboard.</span></div><div class="menu"><button class="btn main" id="bs">Start</button><button class="btn alt" id="bb">Back</button></div>';
+  $("bs").onclick=start;$("bb").onclick=home}
+function start(){S={i:0,pts:0,ok:0,streak:0,best:0,sec:[0,0,0,0,0],ans:null,t0:0};question()}
+
+function question(){stop();var q=Q[S.i],si=secOf(S.i),sc=SEC[si];S.ans=null;S.t0=Date.now();
+  app.style.setProperty("--sec",sc.c);
+  var t="";for(var j=0;j<3;j++)t+='<button class="tile t'+L[j].toLowerCase()+'" data-j="'+j+'"><i>'+L[j]+"</i><span>"+q[1+j]+"</span><em></em></button>";
+  app.innerHTML='<div class="top"><span class="pill s">'+sc.k+'</span><span class="pill">Question '+(S.i+1)+" / "+Q.length+'</span><span class="sp"></span>'+(S.streak>1?'<span class="pill">Streak ×'+S.streak+"</span>":"")+'<span class="pill">'+S.pts+' pts</span><button class="pill" id="qt" aria-label="Quit to home">Quit</button></div>'+
+   '<div class="prog"><i style="width:'+(S.i/Q.length*100)+'%"></i></div><div class="timer" id="tm"><i id="tb"></i></div><div class="q" id="qq"></div><div class="tiles">'+t+'</div><div id="fb"></div>';
+  $("qq").textContent=(S.i+1)+". "+q[0];
+  document.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){answer(+b.dataset.j)}});
+  $("qt").onclick=home;
+  tick=setInterval(function(){var r=Math.max(0,1-(Date.now()-S.t0)/LIM),b=$("tb");if(!b)return;b.style.transform="scaleX("+r+")";$("tm").className="timer"+(r<.25?" low":"");if(r<=0)answer(-1)},100)}
+
+function answer(j){if(!S||S.ans!==null)return;stop();S.ans=j;
+  var q=Q[S.i],ok=j===q[4],rem=Math.max(0,1-(Date.now()-S.t0)/LIM),gain=0,det="";
+  if(ok){S.streak++;S.ok++;S.sec[secOf(S.i)]++;if(S.streak>S.best)S.best=S.streak;
+    var sp=Math.round(50*rem),st=Math.min(S.streak-1,4)*10;gain=BASE+sp+st;S.pts+=gain;
+    det="Base "+BASE+" + speed "+sp+(st?" + streak "+st:"")}
+  else S.streak=0;
+  document.querySelectorAll(".tile").forEach(function(b,x){b.disabled=true;var m=b.querySelector("em");
+    if(x===q[4]){b.classList.add("right");m.textContent="✓"}else if(x===j){b.classList.add("wrong");m.textContent="✕"}else b.classList.add("dim")});
+  var last=S.i===Q.length-1;
+  var msg=ok?'<div class="banner ok">RIGHT! +'+gain+" points<small>"+det+"</small></div>":
+   '<div class="banner bad">'+(j<0?"TIME’S UP":"WRONG")+"<small>Correct answer: "+L[q[4]]+". "+q[1+q[4]]+"</small></div>";
+  $("fb").innerHTML='<div class="fb">'+msg+'<button class="btn next" id="nx">'+(last?"Finish":"Next")+"</button></div>";
+  var nx=$("nx");nx.focus();nx.onclick=function(){if(last)result();else{S.i++;question()}}}
+
+function result(){stop();app.style.setProperty("--sec","#4B3FD6");
+  var prev=hi(),isNew=S.pts>prev;if(isNew)setHi(S.pts);
+  var r=S.ok>=23?"Majors Master":S.ok>=18?"Great job":S.ok>=12?"Good effort":"Keep learning";
+  var tot=[4,5,5,5,6],br=SEC.map(function(s,x){return'<div><span>'+s.k+'</span><span class="bar"><i style="width:'+S.sec[x]/tot[x]*100+"%;background:"+s.c+'"></i></span><span>'+S.sec[x]+"/"+tot[x]+"</span></div>"}).join("");
+  app.innerHTML='<div class="center"><h1>THANK YOU<br>FOR PLAYING</h1><p class="muted" style="margin:10px 0 0">Now you know about the majors in SMK Wijaya Putra.</p>'+
+  '<div class="score rise">'+S.pts+'</div><div class="muted">points · <b>'+r+"</b>"+(isNew?" · New high score!":"")+"</div>"+
+  '<div class="stats"><div class="stat"><b>'+S.ok+"/"+Q.length+'</b><small>Right answers</small></div><div class="stat"><b>×'+S.best+'</b><small>Best streak</small></div><div class="stat"><b>'+Math.max(prev,S.pts)+"</b><small>High score</small></div></div>"+
+  '<div class="br">'+br+'</div><div class="menu"><button class="btn main" id="pa">Play again</button><button class="btn alt" id="hm">Home</button></div></div>';
+  $("pa").onclick=start;$("hm").onclick=home}
+
+document.addEventListener("keydown",function(e){if(!S||S.ans!==null||!$("tb"))return;
+  var k=e.key.toUpperCase(),j="ABC".indexOf(k);if(j<0)j="123".indexOf(k);if(j>=0)answer(j)});
+home();
+</script>
+</body>
+</html>
